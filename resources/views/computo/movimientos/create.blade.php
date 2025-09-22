@@ -154,15 +154,22 @@
                                         @enderror
                                     </div>
                                     <datalist id="areas_suggestions">
+                                        <option value="Compras"></option>
+                                        <option value="SST"></option>
+                                        <option value="Seguridad Corporativa"></option>
+                                        <option value="Juridica"></option>
+                                        <option value="Vehiculos"></option>
+                                        <option value="Bodega"></option>
                                         <option value="Sistemas"></option>
                                         <option value="Producción"></option>
                                         <option value="Mantenimiento"></option>
                                         <option value="Calidad"></option>
                                         <option value="Gerencia"></option>
-                                        <option value="Comercial"></option>
                                         <option value="Financiera"></option>
                                         <option value="Despacho"></option>
                                         <option value="Gestion Humana"></option>
+                                        <option value="Laboratorio"></option>
+                                        <option value="Despacho"></option>
                                     </datalist>
                                 </div>
 

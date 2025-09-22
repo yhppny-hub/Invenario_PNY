@@ -36,6 +36,10 @@
                                 'Compras',
                                 'SST',
                                 'Seguridad Corporativa',
+                                'Juridica',
+                                'Vehiculos',
+                                'Ambiental',
+                                'Administración',
                                 '----',
                             ];
                             $takenByList = $takenByList ?? [
@@ -45,7 +49,7 @@
                                 'Kevin Murcia',
                                 'Fabian Torres',
                                 'Kevin Aranque',
-                                '----',
+                                'Hamilton Ortiz',
                             ];
                         @endphp
 
