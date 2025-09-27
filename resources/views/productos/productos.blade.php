@@ -517,44 +517,37 @@
         });
     </script>
 
-    {{-- Manejo de descripción; EJ: Limpiador De Contacto --}}
+    {{-- Manejo de descripción: vista previa y envío en MAYÚSCULAS --}}
     <script>
         (() => {
             const el = document.getElementById('descriptionInput');
             const pv = document.getElementById('descriptionPreviewText');
             if (!el || !pv) return;
 
-            // Misma lógica que en el mutator del modelo (título por palabra, robusto en UTF-8)
-            const toTitleEs = (s) => {
-                let out = (s || '').toLocaleLowerCase('es-CO'); // 1) minúsculas con locale
-                out = out.replace(/\b\p{L}/gu, (m) => m.toLocaleUpperCase(
-                'es-CO')); // 2) inicial de cada palabra en mayúscula
-                out = out.replace(/\s+/g, ' ').trim(); // 3) colapsar espacios
-                return out;
-            };
+            const toUpperEs = (s) => (s || '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .toLocaleUpperCase('es-CO');
 
             const render = () => {
-                const normalized = toTitleEs(el.value);
+                const normalized = toUpperEs(el.value);
                 pv.textContent = normalized || '—';
             };
 
-            // Formatear en vivo y al salir del campo
             el.addEventListener('input', render);
+
             el.addEventListener('blur', () => {
-                el.value = toTitleEs(el.value); // también reescribe el input para que se envíe así
+                el.value = toUpperEs(el.value);
                 render();
             });
 
-            // Asegurar que se envíe normalizado
             el.form?.addEventListener('submit', () => {
-                el.value = toTitleEs(el.value);
+                el.value = toUpperEs(el.value);
                 render();
             });
 
-            // Estado inicial
-            render();
+            render(); // estado inicial
         })();
     </script>
-
 
 @endsection

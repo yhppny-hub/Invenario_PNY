@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
@@ -25,18 +26,15 @@ class Product extends Model
     protected function description(): Attribute
     {
         return Attribute::make(
-            set: function ($value) {
-                $str = trim((string) $value);
-                // Colapsa espacios múltiples
-                $str = preg_replace('/\s+/u', ' ', $str);
-                // Pasa todo a minúsculas y luego título por palabra (UTF-8 seguro)
-                return mb_convert_case(mb_strtolower($str, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
-            },
+            set: fn ($value) => Str::of((string) $value)
+                ->squish()   // quita espacios dobles y recorta
+                ->upper()    // 🔒 MAYÚSCULAS (UTF-8 seguro)
+                ->toString()
         );
     }
 
     public function movements()
     {
-        return $this->hasMany(\App\Models\Movement::class);
+        return $this->hasMany(Movement::class);
     }
 }
