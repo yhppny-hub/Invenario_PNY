@@ -40,6 +40,15 @@
                                 'Vehiculos',
                                 'Ambiental',
                                 'Administración',
+                                'SIG',
+                                'Control Interno',
+                                'CAIMOS',
+                                'BETANIA',
+                                'BERLIN',
+                                'GARZON',
+                                'PORVENIR',
+                                'Obras Civiles',
+                                '----',
                                 '----',
                             ];
                             $takenByList = $takenByList ?? [
