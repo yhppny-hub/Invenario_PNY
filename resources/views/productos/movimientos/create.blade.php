@@ -49,7 +49,6 @@
                                 'PORVENIR',
                                 'Obras Civiles',
                                 '----',
-                                '----',
                             ];
                             $takenByList = $takenByList ?? [
                                 'Yuderly Chavarro',
