@@ -12,13 +12,22 @@ Route::get('/', [WelcomeController::class, '__invoke'])->name('welcome');
 
 
 //Productos
-Route::get('products',   [ProductController::class, 'index'])->name('products.index');
-Route::get('products/create', [ProductController::class, 'create'])->name('products.create');
-Route::post('products/store',  [ProductController::class, 'store'])->name('products.store');
+Route::get('products',                 [ProductController::class, 'index'])->name('products.index');
+Route::get('products/create',          [ProductController::class, 'create'])->name('products.create');
+Route::post('products/store',          [ProductController::class, 'store'])->name('products.store');
+Route::get('products/{product}',       [ProductController::class, 'show'])->name('products.show');
+Route::get('products/{p}/edit',        [ProductController::class, 'edit'])->name('products.edit');
+Route::put('products/{p}',             [ProductController::class, 'update'])->name('products.update');
+Route::delete('products/{p}', [ProductController::class, 'destroy'])->name('products.destroy'); // ← importante
+//Exportar Productos
+Route::get('products-export', [ProductController::class, 'export'])->name('products.export');
 
-Route::get('/products/check-code', [ProductController::class, 'checkCode'])->name('products.checkCode');
-// NUEVA: entrega el siguiente código sugerido (max(code) + 1)
-Route::get('products/next-code', [ProductController::class, 'nextCode'])->name('products.nextCode');
+
+
+
+// Servicios AJAX de código
+Route::get('/products/check-code',     [ProductController::class, 'checkCode'])->name('products.checkCode');
+Route::get('products/next-code',       [ProductController::class, 'nextCode'])->name('products.nextCode');
 
 //Movimientos
 //Crear Movimiento

@@ -95,6 +95,15 @@
                         <td>
                             {{ $m->computation->brand ?? '' }}<br>
                             <small class="text-muted">{{ $m->computation->requisition ?? '—' }}</small>
+                            @if(optional($m->computation)->status)
+                                <div class="mt-1">
+                                    @if($m->computation->status === 'asignado')
+                                        <span class="badge bg-danger">Asignado</span>
+                                    @else
+                                        <span class="badge bg-success">Disponible</span>
+                                    @endif
+                                </div>
+                            @endif
                         </td>
                         <td>{{ $m->movement_date }}</td>
                         <td><span class="badge bg-warning text-dark text-uppercase">{{ $m->type }}</span></td>
@@ -118,7 +127,7 @@
             </table>
         </div>
 
-        {{-- Footer paginación: solo sobre $movements --}}
+        {{-- Footer paginación --}}
         @if (method_exists($movements, 'hasPages') && $movements->hasPages())
             <div class="card-footer d-flex justify-content-between align-items-center">
                 <div class="small text-muted">

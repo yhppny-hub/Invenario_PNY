@@ -11,46 +11,46 @@ class ComputedMovementController extends Controller
 {
     public function index(Request $request)
     {
+        // 👇 Movimientos con su equipo
         $q = ComputedMovement::query()->with('computation');
 
-        // Filtros
+        // Filtros por columnas del movimiento
         $q->when(
             $request->filled('computation_id'),
-            fn($qq) =>
-            $qq->where('computation_id', $request->computation_id)
-        );
-        $q->when(
-            $request->filled('delivered_to'),
-            fn($qq) =>
-            $qq->where('delivered_to', 'like', '%' . $request->delivered_to . '%')
-        );
-        $q->when(
-            $request->filled('area'),
-            fn($qq) =>
-            $qq->where('area', 'like', '%' . $request->area . '%')
-        );
-        $q->when(
-            $request->filled('taken_by'),
-            fn($qq) =>
-            $qq->where('taken_by', 'like', '%' . $request->taken_by . '%')
-        );
-        $q->when(
-            $request->filled('seat'),
-            fn($qq) =>
-            $qq->where('seat', 'like', '%' . $request->seat . '%')
-        );
-        $q->when(
-            $request->filled('date_from'),
-            fn($qq) =>
-            $qq->whereDate('movement_date', '>=', $request->date_from)
-        );
-        $q->when(
-            $request->filled('date_to'),
-            fn($qq) =>
-            $qq->whereDate('movement_date', '<=', $request->date_to)
+            fn($qq) => $qq->where('computation_id', $request->computation_id)
         );
 
-        // Búsqueda en datos del equipo
+        $q->when(
+            $request->filled('delivered_to'),
+            fn($qq) => $qq->where('delivered_to', 'like', '%' . $request->delivered_to . '%')
+        );
+
+        $q->when(
+            $request->filled('area'),
+            fn($qq) => $qq->where('area', 'like', '%' . $request->area . '%')
+        );
+
+        $q->when(
+            $request->filled('taken_by'),
+            fn($qq) => $qq->where('taken_by', 'like', '%' . $request->taken_by . '%')
+        );
+
+        $q->when(
+            $request->filled('seat'),
+            fn($qq) => $qq->where('seat', 'like', '%' . $request->seat . '%')
+        );
+
+        $q->when(
+            $request->filled('date_from'),
+            fn($qq) => $qq->whereDate('movement_date', '>=', $request->date_from)
+        );
+
+        $q->when(
+            $request->filled('date_to'),
+            fn($qq) => $qq->whereDate('movement_date', '<=', $request->date_to)
+        );
+
+        // Búsqueda en datos del equipo (marca, requisición, serial)
         $q->when($request->filled('q'), function ($qq) use ($request) {
             $term = '%' . $request->q . '%';
             $qq->whereHas('computation', function ($wc) use ($term) {
@@ -60,13 +60,13 @@ class ComputedMovementController extends Controller
             });
         });
 
-        // Paginación real (no usar get())
+        // Orden y paginación
         $movements = $q->orderByDesc('movement_date')
             ->orderByDesc('id')
             ->paginate(10)
             ->withQueryString();
 
-        // Lista para el select de equipos
+        // Lista de equipos para el filtro del combo
         $computations = Computation::orderBy('requisition')
             ->get(['id', 'requisition', 'brand']);
 
@@ -77,15 +77,17 @@ class ComputedMovementController extends Controller
     /** Mostrar formulario de creación */
     public function create()
     {
-        // Lista para el select de equipos
-        $computations = Computation::orderBy('requisition')->get(); // id, requisition, brand, (y usar {'serial_s/n'} en la vista)
+        // SOLO equipos disponibles en el combo
+        $computations = Computation::available()
+            ->orderBy('requisition')
+            ->get();
+
         return view('computo.movimientos.create', compact('computations'));
     }
 
     /** Guardar nuevo movimiento */
     public function store(Request $request)
     {
-        // Validación (type fijo a 'salida' por tu enum)
         $data = $request->validate([
             'computation_id' => ['required', 'exists:computations,id'],
             'movement_date'  => ['required', 'date'],
@@ -98,19 +100,31 @@ class ComputedMovementController extends Controller
             'observation'    => ['nullable', 'string', 'max:500'],
         ]);
 
-        // Normalizaciones suaves para texto libre
-        $data['delivered_to'] = self::toTitle($data['delivered_to']);
-        $data['area']         = self::toTitle($data['area']);
-        $data['taken_by']     = self::toTitle($data['taken_by']);
-        $data['seat']         = self::toTitle($data['seat']);
-        $data['observation']  = self::toTitle($data['observation']);
+        // Normalizaciones simples
+        $toTitle = fn($s) => $s ? mb_convert_case(preg_replace('/\s+/u', ' ', trim($s)), MB_CASE_TITLE, 'UTF-8') : null;
+        $data['delivered_to'] = $toTitle($data['delivered_to']);
+        $data['area']         = $toTitle($data['area']);
+        $data['taken_by']     = $toTitle($data['taken_by']);
+        $data['seat']         = $toTitle($data['seat']);
+        $data['observation']  = $toTitle($data['observation']);
 
-        // Crear (usa fillable en el modelo o asignación explícita)
-        ComputedMovement::create($data);
+        // Operación atómica: validar disponibilidad y ocupar
+        DB::transaction(function () use ($data) {
+            // Bloqueo de fila para evitar carreras
+            $comp = Computation::lockForUpdate()->findOrFail($data['computation_id']);
+
+            if ($comp->status !== 'disponible') {
+                abort(422, 'El equipo ya está ocupado y no puede volver a asignarse.');
+            }
+
+            ComputedMovement::create($data);        // registra la salida
+            $comp->status = 'asignado';              // marca como asignado
+            $comp->save();
+        });
 
         return redirect()
             ->route('computed_movements.index')
-            ->with('success', 'Movimiento registrado correctamente.');
+            ->with('success', 'Movimiento registrado y equipo marcado como ocupado.');
     }
 
     /** Helpers */

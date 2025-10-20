@@ -48,6 +48,9 @@
                                 'GARZON',
                                 'PORVENIR',
                                 'Obras Civiles',
+                                'Enfermería',
+                                'Exportacion',
+                                'IQF',
                                 '----',
                             ];
                             $takenByList = $takenByList ?? [
@@ -58,6 +61,7 @@
                                 'Fabian Torres',
                                 'Kevin Aranque',
                                 'Hamilton Ortiz',
+                                'David Cadena',
                             ];
                         @endphp
 
@@ -87,7 +91,7 @@
                                     <input type="date" name="date_products" id="date_products" class="form-control"
                                         value="{{ now()->format('Y-m-d') }}" required>
                                 </div>
-
+ww
                                 {{-- REQUISICIÓN (solo ENTRADA) --}}
                                 <div class="col-md-6" id="requisition-wrap">
                                     <label class="form-label">Requisición</label>
@@ -458,7 +462,7 @@
                 return `
         <div class="text-start">
             <table class="table table-sm">
-                <tr><td style="width:40%;">Producto</td><td>${data.code} — ${data.desc}</td></tr>
+                <tr><td style="width:40%;">Producto</td><td>${data.desc}</td></tr>
                 <tr><td>Tipo</td><td><b>${isSalida ? 'Salida' : 'Entrada'}</b></td></tr>
                 <tr><td>Cantidad</td><td>${qty} ${data.unit}</td></tr>
                 <tr><td>Fecha</td><td>${dateInput.value || '—'}</td></tr>

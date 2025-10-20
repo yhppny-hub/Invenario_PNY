@@ -38,6 +38,17 @@
                     <label class="form-label">Tipo</label>
                     <input type="text" name="type" value="{{ request('type') }}" class="form-control" placeholder="Ej: Portátil, Escritorio...">
                 </div>
+
+                {{-- NUEVO: filtro por estado --}}
+                <div class="col-12 col-md-3">
+                    <label class="form-label">Estado</label>
+                    <select name="status" class="form-select">
+                        <option value="">Todos</option>
+                        <option value="disponible" @selected(request('status')==='disponible')>Disponible</option>
+                        <option value="ocupado" @selected(request('status')==='ocupado')>Ocupado</option>
+                    </select>
+                </div>
+
                 <div class="col-12 col-md-3">
                     <label class="form-label">Búsqueda rápida</label>
                     <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Requisición, marca, serial o tipo">
@@ -64,6 +75,7 @@
                         <th>Marca</th>
                         <th>Serial (S/N)</th>
                         <th>Tipo</th>
+                        <th>Estado</th>
                         <th>Creado</th>
                         <th class="text-end">Acciones</th>
                     </tr>
@@ -74,7 +86,7 @@
                         <td>{{ $c->id }}</td>
                         <td>{{ $c->requisition }}</td>
                         <td>{{ $c->brand }}</td>
-                        <td>{{ $c->serial }}</td> {{-- usamos alias para `serial_s/n` --}}
+                        <td>{{ $c->serial }}</td> {{-- alias para `serial_s/n` --}}
                         <td>
                             @if($c->type)
                                 <span class="badge bg-secondary">{{ $c->type }}</span>
@@ -82,16 +94,35 @@
                                 <span class="text-muted">—</span>
                             @endif
                         </td>
+                        <td>
+                            @if($c->status === 'disponible')
+                                <span class="badge bg-success">Disponible</span>
+                            @else
+                                <span class="badge bg-danger">Asignado</span>
+                            @endif
+                        </td>
                         <td class="text-muted small">{{ $c->created_at?->format('Y-m-d H:i') }}</td>
-                        <td class="text-end">
+                        <td class="text-end d-flex gap-1 justify-content-end">
                             <a href="{{ route('computations.edit', $c) }}" class="btn btn-sm btn-outline-primary">
                                 <i class="bi bi-pencil"></i> Editar
                             </a>
+
+                            {{-- Botón Salida solo si está disponible (opcional) --}}
+                            @if($c->status === 'disponible')
+                                <a href="{{ route('computed_movements.create', ['computation_id' => $c->id]) }}"
+                                   class="btn btn-sm btn-warning text-dark">
+                                    <i class="bi bi-box-arrow-up-right"></i> Salida
+                                </a>
+                            @else
+                                <button class="btn btn-sm btn-outline-secondary" disabled>
+                                    <i class="bi bi-lock"></i> Asignado
+                                </button>
+                            @endif
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-muted py-4">No se encontraron equipos.</td>
+                        <td colspan="8" class="text-center text-muted py-4">No se encontraron equipos.</td>
                     </tr>
                 @endforelse
                 </tbody>
