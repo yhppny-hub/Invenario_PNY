@@ -122,6 +122,7 @@
                                             <option value="Pc Escritorio" {{ old('type') == 'Pc Escritorio' ? 'selected' : '' }}>PC Escritorio</option>
                                             <option value="Impresora" {{ old('type') == 'Impresora' ? 'selected' : '' }}>Impresora</option>
                                             <option value="Celular" {{ old('type') == 'Celular' ? 'selected' : '' }}>Celular</option>
+                                            <option value="VideoBeam" {{ old('type') == 'VideoBeam' ? 'selected' : '' }}>Video Beam</option>
                                         </select>
                                         @error('type')
                                             <div class="invalid-feedback">{{ $message }}</div>
